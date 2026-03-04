@@ -1,7 +1,7 @@
 import itertools
 import json
-import demjson3 as demjson
-from demjson3 import JSONDecodeError
+import json5
+JSONDecodeError = ValueError
 import logging
 import re
 from datetime import datetime
@@ -685,7 +685,7 @@ class PostExtractor:
                     emoji_class_lookup[item["spriteCssClass"]] = name
                     spriteMapCssClass = item["spriteMapCssClass"]
         for sigil in response.html.find("span[data-sigil='reaction_profile_sigil']"):
-            single_reaction = demjson.decode(sigil.attrs.get("data-store"))
+            single_reaction = json5.loads(sigil.attrs.get("data-store"))
             if "reactionType" in single_reaction:
                 k = str(single_reaction["reactionType"])
             else:
@@ -850,7 +850,7 @@ class PostExtractor:
                 reactions = {}
                 reaction_count = 0
                 for sigil in response.html.find("span[data-sigil='reaction_profile_sigil']"):
-                    single_reaction = demjson.decode(sigil.attrs.get("data-store"))
+                    single_reaction = json5.loads(sigil.attrs.get("data-store"))
                     if "reactionType" in single_reaction:
                         k = str(single_reaction["reactionType"])
                     else:
@@ -928,7 +928,7 @@ class PostExtractor:
 
     def extract_video_lowres(self, video_data_element):
         try:
-            data = demjson.decode(video_data_element.attrs['data-store'].replace("\\\\", "\\"))
+            data = json5.loads(video_data_element.attrs['data-store'].replace("\\\\", "\\"))
             return {'video': data.get('src').replace("\\/", "/")}
         except JSONDecodeError as ex:
             logger.error("Error parsing data-store JSON: %r", ex)
@@ -1371,7 +1371,7 @@ class PostExtractor:
         self._data_ft = {}
         try:
             data_ft_json = self.element.attrs['data-ft'].replace("\\\\", "\\")
-            self._data_ft = demjson.decode(data_ft_json)
+            self._data_ft = json5.loads(data_ft_json)
         except JSONDecodeError as ex:
             logger.error("Error parsing data-ft JSON: %r", ex)
         except KeyError:
@@ -1418,8 +1418,8 @@ class PostExtractor:
                 element = self.element
         match = re.search(name + r'[^{]+({.+?})(?:\]\]|,\d)', element.html)
         if match:
-            # Use demjson to load JS, as unquoted keys is not valid JSON
-            return demjson.decode(match.group(1))
+            # Use json5 to load JS, as unquoted keys is not valid JSON
+            return json5.loads(match.group(1))
         else:
             return {}
 

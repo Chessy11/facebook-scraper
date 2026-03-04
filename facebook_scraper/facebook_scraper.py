@@ -6,7 +6,7 @@ import re
 from functools import partial
 from typing import Iterator, Union
 import json
-import demjson3 as demjson
+import json5
 from urllib.parse import parse_qs, urlparse, unquote
 from datetime import datetime
 import os
@@ -667,7 +667,7 @@ class FacebookScraper:
                 except:
                     pass
             if ld_json:
-                meta = demjson.decode(ld_json)
+                meta = json5.loads(ld_json)
                 result.update(meta["author"])
                 result["type"] = result.pop("@type")
                 for interaction in meta.get("interactionStatistic", []):
@@ -882,7 +882,7 @@ class FacebookScraper:
 
             # Special handling for video posts that redirect to /watch/
             if response.url == "https://m.facebook.com/watch/?ref=watch_permalink":
-                post_url = re.search("\d+", url).group()
+                post_url = re.search(r"\d+", url).group()
                 if post_url:
                     url = utils.urljoin(
                         FB_MOBILE_BASE_URL,
